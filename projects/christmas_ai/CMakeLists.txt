@@ -1,0 +1,33 @@
+cmake_minimum_required(VERSION 3.16)
+set(MOSAICO_UTILS_ROOT "${CMAKE_CURRENT_LIST_DIR}/../../.tools/vibe/submodule/esp-mosaico-utils")
+set(MOSAICO_BSP_ROOT "${CMAKE_CURRENT_LIST_DIR}/../../.tools/vibe/submodule/esp-mosaico-bsp")
+set(MOSAICO_ESP_IRIS_ROOT "${CMAKE_CURRENT_LIST_DIR}/../../.tools/vibe/submodule/esp-mosaico-utils/ESP-Iris")
+if(NOT SDKCONFIG)
+    set(SDKCONFIG "${CMAKE_BINARY_DIR}/sdkconfig")
+endif()
+if(NOT SDKCONFIG_DEFAULTS)
+    set(SDKCONFIG_DEFAULTS "sdkconfig.defaults;sdkconfig.application.defaults")
+endif()
+if(EXISTS "${CMAKE_CURRENT_LIST_DIR}/usb-session.defaults")
+    if(NOT CMAKE_CURRENT_LIST_DIR MATCHES "/\\.tools/(daily|session(-preview)?)/projects/christmas_ai$")
+        message(FATAL_ERROR "USB import is restricted to isolated local builds")
+    endif()
+    list(APPEND SDKCONFIG_DEFAULTS "usb-session.defaults")
+endif()
+list(APPEND EXTRA_COMPONENT_DIRS
+    "${CMAKE_CURRENT_LIST_DIR}/../../sdk/ms_ui"
+    "${MOSAICO_ESP_IRIS_ROOT}/components/esp_iris"
+    "${MOSAICO_UTILS_ROOT}/mosaico-tools/components/esp_mosaico_app_recovery"
+    "${MOSAICO_UTILS_ROOT}/mosaico-tools/templates/hello_world/components/app_config"
+    "${CMAKE_CURRENT_LIST_DIR}/../../sdk/ms_direct")
+include("${MOSAICO_UTILS_ROOT}/mosaico-tools/cmake/mosaico_idf_project.cmake")
+project(christmas_ai VERSION 0.1.0)
+if(CONFIG_ESP_IRIS_TRANSPORT_TCP)
+    message(FATAL_ERROR "Disable CONFIG_ESP_IRIS_TRANSPORT_TCP in the cached sdkconfig. Theatre maintenance uses USB only.")
+endif()
+set(SNOW_IMAGE "${PROJECT_SOURCE_DIR}/../../artifacts/media/snow.bin")
+add_custom_target(snow_resource DEPENDS "${SNOW_IMAGE}")
+set_property(GLOBAL PROPERTY MOSAICO_SYSTEM_UPDATE_DATA_LABELS snow)
+set_property(GLOBAL PROPERTY MOSAICO_SYSTEM_UPDATE_DATA_snow_IMAGE "${SNOW_IMAGE}")
+set_property(GLOBAL PROPERTY MOSAICO_SYSTEM_UPDATE_DATA_snow_TARGET snow_resource)
+include("${MOSAICO_UTILS_ROOT}/mosaico-tools/cmake/system_update.cmake")

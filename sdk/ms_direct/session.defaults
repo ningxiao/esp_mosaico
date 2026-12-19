@@ -1,0 +1,7 @@
+# USB is the only Iris link on the private development build.
+# Wi-Fi and HTTPS use the application's own network stack.
+CONFIG_ESP_IRIS_TRANSPORT_USB=y
+CONFIG_ESP_IRIS_TRANSPORT_TCP=n
+CONFIG_ESP_IRIS_TRANSPORT_USB_SERIAL_JTAG=n
+CONFIG_ESP_IRIS_TRANSPORT_UART=n
+CONFIG_ESP_IRIS_SERVICE_STACK_SIZE=12288

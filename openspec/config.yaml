@@ -1,0 +1,20 @@
+schema: spec-driven
+context: |
+  所有开发工作都用 OpenSpec 管理，正文用简体中文，保留英文结构标题与 SHALL/MUST。
+  先通过模拟器验证，首个 IDEA 只依赖 ESP-Mosaico 主机，16×16 点阵在屏内实现。
+  多个 IDEA 共用 AI 和 Wi-Fi 能力，设备直接访问厂商，首期支持智谱推理、识别和合成。
+  调试账号、私有配置与密钥仅存本机 .env。正式用户自主配网并提供自己的凭据。
+  禁止发布调试信息和无再分发许可的参考素材。
+skillsScope: project
+rules:
+  design:
+    - 描述共用组件与项目逻辑的边界，以及联网失败和未授权时的行为。
+  tasks:
+    - 列出可重复的验收方法，区分离线模拟、模型联调、目标编译和实机验证。
+operations:
+  apply:
+    guidance:
+      - 开发前对应到明确任务。完成验证后逐项更新 tasks.md，不把模拟结果视作真机通过。
+  archive:
+    guidance:
+      - 记录验证证据与未完成项。未经确认不归档仍待实机验证的变更。
