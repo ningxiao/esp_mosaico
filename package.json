@@ -1,0 +1,15 @@
+{
+  "devDependencies": {
+    "@fission-ai/openspec": "2.4.1",
+    "@resvg/resvg-js": "2.6.2",
+    "lv_font_conv": "1.5.3"
+  },
+  "name": "esp-mosaico-workspace",
+  "private": true,
+  "scripts": {
+    "test": "make test",
+    "sim": "make sim",
+    "spec": "openspec",
+    "check": "make check"
+  }
+}

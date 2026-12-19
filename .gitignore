@@ -1,0 +1,66 @@
+# 系统和编辑器生成的文件
+.DS_Store
+._*
+Thumbs.db
+*.swp
+*.swo
+*~
+
+# 私有配置、凭据和本地日志
+.env
+.env.*
+!.env.example
+*.local
+*.pem
+*.key
+*.secret
+*.log
+*.log.[0-9]*
+
+# 依赖、虚拟环境和 Python 缓存
+node_modules/
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+
+# 工作区本地工具及运行状态
+.tools/
+.mosaico-state/
+.libtv/
+.codex-runs/
+
+# ESP-IDF 和 LVGL 构建产物，保留 sdkconfig 默认配置和依赖锁文件
+/build/
+/build-*/
+/projects/*/build/
+/projects/*/build-*/
+/sdk/*/build/
+/sdk/*/build-*/
+/tools/lvgl/build/
+/tools/lvgl/build-*/
+managed_components/
+sdkconfig
+sdkconfig.old
+CMakeCache.txt
+CMakeFiles/
+CMakeUserPresets.json
+cmake_install.cmake
+compile_commands.json
+build.ninja
+.ninja_deps
+.ninja_log
+
+# 本地打包结果、固件和参考素材
+artifacts/
+irisfws/
+*.irisfw
+*.zip
+*.raw
+*.wav
+*.mp4
+*.bin

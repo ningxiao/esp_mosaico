@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>圣诞剧场 · Mosaico</title><link rel="icon" href="bauble.png"><link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="snow" aria-hidden="true"></canvas>
+<header><div class="brand"><i data-icon="snow"></i> Mosaico <span> / &nbsp; 桌面模拟器</span></div>
+<div class="tools"><button id="weather" hidden>更新天气</button><button aria-label="设置" data-panel="settings"><i data-icon="gear"></i></button></div>
+</header>
+<main>
+<section class="preview" aria-label="主机">
+<div class="case">
+<button id="hardware" title="短按重播，长按语音" aria-label="实体 AI 键"></button>
+<div id="screen">
+<div id="stage"><div id="strip">
+<div id="previous" class="scene" aria-hidden="true">
+<div class="still"></div><div class="flame"></div><canvas class="matrix" width="96" height="96" hidden></canvas></div>
+<div id="picture" class="scene"><video muted playsinline autoplay></video>
+<div class="still"></div><div class="flame"></div><canvas class="matrix" width="96" height="96" id="matrix" hidden></canvas></div>
+<div id="next" class="scene" aria-hidden="true">
+<div class="still"></div><div class="flame"></div><canvas class="matrix" width="96" height="96" hidden></canvas></div>
+</div></div>
+<div id="hud">
+<div id="countdown" title="北京时间 12 月 25 日零点" role="timer"><span id="days"></span> <time id="remaining"></time></div>
+<button id="deviceStatus" data-panel="settings" title="电脑网络与本地时间 · 设置" aria-label="主机设置"><i data-icon="wifi"></i><time id="clock"></time><i data-icon="gear"></i></button>
+</div>
+<div id="journey" hidden>
+  <button id="wish" hidden><i data-icon="stars"></i><span></span></button>
+  <div id="wishNote" role="status" hidden></div>
+</div>
+<button class="back" hidden aria-label="返回木屋"><i data-icon="back"></i>回木屋</button>
+<div id="dock">
+<button data-panel="music" aria-label="八音盒"><i data-icon="music"></i></button>
+<button data-panel="patterns" aria-label="点阵选择"><i data-icon="grid"></i></button>
+<button class="gold" id="talk" aria-label="圣诞信箱，长按说话" title="轻触打开圣诞信箱，长按说话"><i data-icon="mic"></i></button>
+<button id="bulb" aria-label="灯光控制"><i data-icon="bulb"></i></button>
+<button id="outdoor" aria-label="出门堆雪人"><i data-icon="snow"></i></button>
+</div>
+<div id="sheet" hidden><div class="row"><h2></h2><button aria-label="关闭" id="close"><i data-icon="close"></i></button></div><div id="sheetBody"></div></div>
+</div></div>
+<div class="caption"><button id="replay" title="重播开场"><i data-icon="replay"></i>重播</button><span title="480 × 480 · 前五幕 18 FPS · 灯会 30 FPS">‹　左右滑动切换场景　›</span><button id="pause"><i data-icon="pause"></i>暂停</button></div>
+</section>
+<section class="story">
+<div class="ornament"><img src="bauble.png" alt=""></div>
+<div class="edition">CHRISTMAS THEATRE <b>✦</b></div>
+<h1>圣诞剧场</h1>
+<div class="line"><span></span><b>✧</b><span></span></div>
+<div class="row"><h2 id="sceneName">雪夜来访</h2><span id="chapter">01 / 06</span></div>
+<p id="sceneInfo"></p>
+<nav id="chapters" aria-label="选择场景"></nav>
+<div class="chat">
+<div class="row"><h3><i data-icon="stars"></i> 圣诞信箱</h3><button data-panel="settings" id="mode">本地演示</button></div>
+<div id="reply" role="status" tabindex="0">想看烟花，还是听个壁炉边的小故事？</div>
+<button id="stopStory" hidden>停止播报</button>
+<form id="ask"><input aria-label="对圣诞老人说" placeholder="对圣诞老人说…" maxlength="320" autocomplete="off"><button id="send" title="发送" aria-label="发送"><i data-icon="send"></i></button></form>
+<div id="suggest"><button>讲个雪夜故事</button><button>我想看烟花</button><button>播放平安夜</button><button>画一颗爱心</button></div>
+</div>
+</section>
+</main>
+<footer><span>ESP-MOSAICO　/　S31</span><span>✦</span><span>雪夜特别篇　·　VOL. 01</span></footer>
+<audio loop id="music"></audio><audio id="speech"></audio>
+<script src="calendar.js"></script><script src="/ms-ui.js"></script><script src="app.js"></script>
+</body></html>
