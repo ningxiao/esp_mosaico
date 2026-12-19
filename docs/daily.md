@@ -16,7 +16,8 @@
 
 1. 运行 `make check`、`make bundle`、`make perf-check`。构建个人版后可用 `python3 scripts/check_daily.py .tools/daily/projects/christmas_ai/build/christmas_ai-system-update.irisfw --usb-session` 复核包、凭据、布局、BIN、ELF 和实际配置。此命令仅供本机。无个人导入的标准版检查省略最后一个选项。
 2. 经授权用官方工具核实 USB 主机与项目、当前固件、可用的 Vibe Mode、完整分区表和原安装资源。保存已有安装包、回执和诊断证据。相同布局、相同外部资源才用 `iris app-update --skip-build --validation elf-sha256`，显式指定工程和设备。任何不符都停止。不要直接用 IDF 通用刷写命令。
-3. 核对同一主机的新启动、目标 ELF、健康状态和运行画面。仅将核验通过的官方 app-update JSON 回执保存在本地 `artifacts/hardware/session/app-install.json`，保留对应的 ELF，下一次导入会核对二者和实际主机。
+3. 核对同一主机的新启动、目标 ELF、健康状态和运行画面。将核验通过的官方 app-update JSON 回执保存在本地 `artifacts/hardware/session/app-install.json`，保留对应的 ELF，下一次导入会核对二者和实际主机。
+   如果应用写入后在重连阶段超时，保留原操作 ID。重新连接原机后，通过同一工程的 `iris operation-status` 和 `iris operation-reconcile` 核实该次操作。补验需返回 `observed_success` 且没有重放。此时可将两份完整的官方 JSON 分别放入同一回执的 `operation_status`、`operation_reconcile` 字段。导入工具会核实同一操作、设备、新启动、健康事件和固件摘要。原记录的 `outcome_unknown` 保持不变，单独一份记录不能通过校验。
 4. 如果还想将当前 IDEA 存入 Vibe Mode 列表，进入 **Develop → Save Current Build**。这是可选操作，详见[官方常见问题](https://mosaico.ai/zh-hans/faq)。保存的构建无法代替个人凭据备份。
 
 ## 个人版首次使用 AI

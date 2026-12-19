@@ -17,10 +17,40 @@ else:
     import session_key as key
 
 
-def installed_target(path):
-    # Only use an explicit device ID or the application's verified OTA receipt.
-    # Never send the key to whichever device happened to appear first.
-    receipt = json.loads(path.read_bytes())
+def reconciled_identity(query, check):
+    # Iris keeps the original timeout. Bind its image to the later, live
+    # acceptance of the same operation, device and new boot.
+    op = query["operation"]
+    proof = check["reconciliation"]
+    if not (query["command"] == "operation-status" and query["ok"] is True
+            and check["command"] == "operation-reconcile" and check["ok"] is True
+            and op["action"] == "firmware.ota" and op["status"] == "outcome_unknown"
+            and op["progress"]["stage"] == "reconnecting"
+            and op["params"]["validation_mode"] == "elf_sha256"
+            and op["operation_id"] and op["operation_id"] == proof["operation_id"]
+            and proof["outcome"] == "observed_success" and proof["replayed"] is False):
+        raise key.Refused("未找到同一次安装的成功补验记录。")
+
+    image = op["params"]["image"]
+    status = proof["evidence"]["status"]
+    event = proof["evidence"]["healthy_event"]
+    writer = op["progress"]["writer_boot_id"]
+    boot = status["boot_id"]
+    if not (op["device_id"] == proof["device_id"] == status["device_id"] == event["device_id"]
+            and event["event_name"] == "healthy" and event["boot_id"] == boot
+            and 0 < writer < 2**64 and 0 < boot < 2**64 and boot != writer
+            and status["firmware_mode"] == "normal" and status["lifecycle_state"] == 2
+            and status["crash_count"] == event["crash_count"] == 0
+            and status["crash_recovery_pending"] is False and status["crash_loop_triggered"] is False
+            and status["project_name"] == image["project_name"] == "christmas_ai"
+            and status["firmware_sha256"] == image["elf_sha256"]):
+        raise key.Refused("安装补验的主机、启动状态或固件不匹配。")
+    return op["device_id"], image["elf_sha256"]
+
+
+def receipt_identity(receipt):
+    if "operation_status" in receipt or "operation_reconcile" in receipt:
+        return reconciled_identity(receipt["operation_status"], receipt["operation_reconcile"])
     record = receipt["operation"]["operation"]
     result = record["result"]
     digest = result["validation"]["actual"]
@@ -28,11 +58,19 @@ def installed_target(path):
             and record["device_id"] == receipt["device_id"] and result["healthy"] is True
             and digest == result["validation"]["expected"]):
         raise key.Refused("安装记录未通过校验，请核对设备和构建。")
+    return record["device_id"], digest
+
+
+def installed_target(path):
+    try:
+        board, digest = receipt_identity(json.loads(path.read_bytes()))
+    except (KeyError, TypeError, ValueError):
+        raise key.Refused("安装记录格式不完整，请核对原始回执。") from None
     # Never trust a project path from the receipt or select a preview build.
     for project in (key.TOOLS / "daily/projects/christmas_ai", key.PROJECT):
         elf = project / "build/christmas_ai.elf"
         if elf.is_file() and hashlib.sha256(elf.read_bytes()).hexdigest() == digest:
-            return record["device_id"], project
+            return board, project
     raise key.Refused("安装记录与本机自用版和调试版均不匹配，请核对构建。")
 
 

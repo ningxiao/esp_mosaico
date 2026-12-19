@@ -52,6 +52,45 @@ class InstalledTargetTests(unittest.TestCase):
             self.assertEqual(runner.main(["--import-key"]), 1)
             connect.assert_not_called()
 
+    def test_reconnected_installation_requires_paired_live_evidence(self):
+        digest = hashlib.sha256(b"daily").hexdigest()
+        image = dict(project_name="christmas_ai", elf_sha256=digest)
+        op = dict(device_id=BOARD, operation_id="ota-1", action="firmware.ota",
+                  status="outcome_unknown", progress=dict(stage="reconnecting", writer_boot_id=11),
+                  params=dict(image=image, validation_mode="elf_sha256"))
+        status = dict(device_id=BOARD, boot_id=12, firmware_mode="normal", lifecycle_state=2,
+                      crash_count=0, crash_recovery_pending=False, crash_loop_triggered=False,
+                      project_name="christmas_ai", firmware_sha256=digest)
+        event = dict(device_id=BOARD, boot_id=12, event_name="healthy", crash_count=0)
+        proof = dict(device_id=BOARD, operation_id="ota-1", outcome="observed_success", replayed=False,
+                     evidence=dict(status=status, healthy_event=event))
+        query = dict(command="operation-status", ok=True, operation=op)
+        check = dict(command="operation-reconcile", ok=True, reconciliation=proof)
+        receipt = dict(operation_status=query, operation_reconcile=check)
+        self.receipt.write_text(json.dumps(receipt))
+        self.assertEqual(runner.installed_target(self.receipt), (BOARD, self.daily))
+        for data in (query, check, dict(operation_status=query), dict(operation_reconcile=check)):
+            self.receipt.write_text(json.dumps(data))
+            with self.assertRaises(runner.key.Refused):
+                runner.installed_target(self.receipt)
+        for obj, field, value in (
+            (query, "ok", False), (check, "ok", False), (op, "status", "failed"),
+            (op, "action", "firmware.system_update"), (proof, "operation_id", "ota-2"),
+            (proof, "outcome", "outcome_unknown"), (proof, "replayed", True),
+            (event, "device_id", "ab"*16), (event, "event_name", "restart"),
+            (event, "boot_id", 13), (op["progress"], "writer_boot_id", 12),
+            (status, "firmware_mode", "recovery"), (status, "crash_count", 1),
+            (image, "elf_sha256", "wrong"), (status, "firmware_sha256", "wrong"),
+        ):
+            with self.subTest(field=field), patch.dict(obj, {field: value}):
+                self.receipt.write_text(json.dumps(receipt))
+                with self.assertRaises(runner.key.Refused):
+                    runner.installed_target(self.receipt)
+        (self.daily / "build/christmas_ai.elf").write_bytes(b"other")
+        self.receipt.write_text(json.dumps(receipt))
+        with self.assertRaises(runner.key.Refused):
+            runner.installed_target(self.receipt)
+
     def test_project_applies_to_both_usb_and_session_then_resets(self):
         self.record(b"daily")
         projects = []
